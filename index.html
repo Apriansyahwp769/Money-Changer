@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIWAS KUPVA BB — Sistem Pengawasan Pedagang Valuta Asing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js';"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config = { corePlugins: { preflight: false } };</script>
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --ink-900:#0B2447;      /* deep BI-indigo — sidebar */
+  --ink-800:#123163;
+  --ink-700:#1B4079;
+  --blue-600:#1D5FD6;     /* primary action blue */
+  --blue-500:#2F72F2;
+  --blue-100:#E7EEFC;
+  --blue-50:#F3F7FE;
+  --teal-600:#0E9B7B;     /* subtle green accent — approved / positive */
+  --teal-100:#DFF5EE;
+  --amber-600:#C4820E;
+  --amber-100:#FBEEDA;
+  --red-600:#D0392B;
+  --red-100:#FBE7E5;
+  --gold-500:#C9A24B;     /* seal / security accent */
+
+  --bg:#F4F7FC;
+  --surface:#FFFFFF;
+  --surface-2:#F8FAFD;
+  --border:#E3E9F3;
+  --text-900:#101B33;
+  --text-700:#3B4863;
+  --text-500:#6B7791;
+  --text-400:#98A2B8;
+
+  --radius-lg:16px;
+  --radius-md:12px;
+  --radius-sm:8px;
+  --shadow-sm:0 1px 2px rgba(16,27,51,.04), 0 1px 1px rgba(16,27,51,.03);
+  --shadow-md:0 6px 20px rgba(16,27,51,.07), 0 2px 6px rgba(16,27,51,.04);
+  --shadow-lg:0 16px 40px rgba(16,27,51,.12);
+
+  --font-display:'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-body:'Inter', sans-serif;
+  --font-mono:'IBM Plex Mono', monospace;
+}
+[data-theme="dark"]{
+  --bg:#0A1626;
+  --surface:#10203A;
+  --surface-2:#0D1B30;
+  --border:#1E3050;
+  --text-900:#EEF3FC;
+  --text-700:#C2CCE0;
+  --text-500:#8B9AB8;
+  --text-400:#5E6E8C;
+  --blue-100:#152B52;
+  --blue-50:#122544;
+  --teal-100:#0E2E28;
+  --amber-100:#3A2A10;
+  --red-100:#3A1714;
+  --ink-900:#060E1D;
+  --ink-800:#0B1830;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --shadow-md:0 6px 20px rgba(0,0,0,.35);
+  --shadow-lg:0 16px 40px rgba(0,0,0,.5);
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text-900);
+  font-size:14px;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.material-symbols-rounded{ font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 22; font-size:20px; line-height:1; vertical-align:middle; }
+::selection{ background:var(--blue-100); }
+button{font-family:inherit; cursor:pointer;}
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:var(--border); border-radius:8px;}
+
+/* ============ SHELL ============ */
+.shell{ display:grid; grid-template-columns:264px 1fr; min-height:100vh; }
+
+/* ===== SIDEBAR — guilloché-textured, seal identity ===== */
+.sidebar{
+  background:linear-gradient(180deg,var(--ink-900),var(--ink-800) 55%, var(--ink-900));
+  color:#DCE6FA;
+  position:relative;
+  overflow:hidden;
+  display:flex; flex-direction:column;
+  border-right:1px solid rgba(255,255,255,.05);
+}
+.sidebar::before{
+  content:"";
+  position:absolute; inset:0;
+  background-image:
+    radial-gradient(circle at 20% 8%, rgba(201,162,75,.10), transparent 40%),
+    repeating-radial-gradient(circle at 50% 0%, rgba(255,255,255,0.025) 0 1px, transparent 1px 6px);
+  pointer-events:none;
+}
+.brand{
+  display:flex; align-items:center; gap:12px;
+  padding:24px 22px 20px 22px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  position:relative; z-index:1;
+}
+.brand-mark{
+  width:40px; height:40px; border-radius:10px;
+  background:conic-gradient(from 220deg, var(--gold-500), var(--teal-600) 40%, var(--blue-500) 75%, var(--gold-500));
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 0 3px rgba(255,255,255,.06), var(--shadow-sm);
+  flex-shrink:0;
+}
+.brand-mark span{ color:var(--ink-900); font-family:var(--font-display); font-weight:800; font-size:16px; }
+.brand-text .name{ font-family:var(--font-display); font-weight:700; font-size:15px; color:#fff; letter-spacing:.2px; }
+.brand-text .sub{ font-size:11px; color:#93A5CB; margin-top:1px; letter-spacing:.3px; }
+
+.nav{ padding:16px 12px; flex:1; overflow-y:auto; position:relative; z-index:1; }
+.nav-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:#5C709C; padding:14px 12px 6px; font-weight:600; }
+.nav-item{
+  display:flex; align-items:center; gap:12px;
+  padding:10px 12px; border-radius:10px; color:#B7C4E4;
+  font-size:13.5px; font-weight:500; margin-bottom:2px;
+  text-decoration:none; position:relative; transition:background .15s, color .15s;
+}
+.nav-item .material-symbols-rounded{ font-size:20px; opacity:.85; }
+.nav-item:hover{ background:rgba(255,255,255,.06); color:#fff; }
+.nav-item.active{ background:linear-gradient(90deg, rgba(47,114,242,.35), rgba(47,114,242,.08)); color:#fff; }
+.nav-item.active::before{ content:""; position:absolute; left:-12px; top:8px; bottom:8px; width:3px; border-radius:3px; background:var(--gold-500); }
+.nav-item .badge{ margin-left:auto; background:var(--red-600); color:#fff; font-size:10px; font-weight:700; padding:1px 6px; border-radius:20px; }
+
+.sidebar-foot{ padding:14px 20px 18px; border-top:1px solid rgba(255,255,255,.08); position:relative; z-index:1; }
+.status-pill{ display:flex; align-items:center; gap:8px; font-size:11.5px; color:#93A5CB; }
+.status-pill .dot{ width:7px; height:7px; border-radius:50%; background:var(--teal-600); box-shadow:0 0 0 3px rgba(14,155,123,.2); }
+
+/* ============ MAIN ============ */
+.main{ display:flex; flex-direction:column; min-width:0; }
+
+/* TOPBAR */
+.topbar{
+  height:68px; background:var(--surface); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:16px; padding:0 28px;
+  position:sticky; top:0; z-index:20;
+}
+.page-title{ font-family:var(--font-display); font-weight:700; font-size:18px; color:var(--text-900); }
+.page-crumb{ font-size:12px; color:var(--text-500); margin-top:1px; }
+.search-box{
+  flex:1; max-width:380px; margin-left:24px;
+  display:flex; align-items:center; gap:8px;
+  background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
+  padding:9px 14px; color:var(--text-400);
+}
+.search-box input{ border:none; outline:none; background:transparent; font-size:13px; width:100%; color:var(--text-900); font-family:inherit;}
+.search-box .material-symbols-rounded{ font-size:18px; }
+.topbar-actions{ display:flex; align-items:center; gap:6px; margin-left:auto; }
+.icon-btn{
+  width:38px; height:38px; border-radius:10px; border:1px solid var(--border);
+  background:var(--surface); display:flex; align-items:center; justify-content:center;
+  color:var(--text-700); position:relative; transition:background .15s;
+}
+.icon-btn:hover{ background:var(--surface-2); }
+.icon-btn .dot-badge{ position:absolute; top:7px; right:7px; width:7px; height:7px; border-radius:50%; background:var(--red-600); border:1.5px solid var(--surface); }
+
+.theme-toggle{
+  width:44px; height:26px; border-radius:20px; background:var(--surface-2); border:1px solid var(--border);
+  position:relative; padding:2px; transition:background .2s;
+}
+.theme-toggle .knob{
+  width:20px; height:20px; border-radius:50%; background:var(--ink-900); color:#fff;
+  display:flex; align-items:center; justify-content:center; transition:transform .25s ease;
+}
+.theme-toggle .knob .material-symbols-rounded{ font-size:13px; }
+[data-theme="dark"] .theme-toggle .knob{ transform:translateX(18px); background:var(--gold-500); color:var(--ink-900); }
+
+.profile-chip{ display:flex; align-items:center; gap:10px; padding:5px 10px 5px 6px; border-radius:12px; border:1px solid var(--border); cursor:pointer; }
+.avatar{ width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,var(--blue-600),var(--ink-700)); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; font-size:13px; }
+.profile-chip .who{ line-height:1.25; }
+.profile-chip .who .n{ font-size:12.5px; font-weight:600; color:var(--text-900); }
+.profile-chip .who .r{ font-size:10.5px; color:var(--text-500); }
+
+/* CONTENT */
+.content{ padding:26px 28px 60px; max-width:1520px; width:100%; margin:0 auto; }
+.page{ display:none; animation:fadein .25s ease; }
+.page.active{ display:block; }
+@keyframes fadein{ from{ opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+.section-head{ display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px;}
+.section-head h2{ font-family:var(--font-display); font-size:15.5px; font-weight:700; color:var(--text-900); }
+.section-head .desc{ font-size:12px; color:var(--text-500); margin-top:2px; }
+.link-more{ font-size:12.5px; color:var(--blue-600); font-weight:600; text-decoration:none; display:flex; align-items:center; gap:2px; }
+
+/* ============ KPI CARDS ============ */
+.kpi-grid{ }
+.kpi-card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+  padding:18px 18px 16px; box-shadow:var(--shadow-sm); position:relative; overflow:hidden;
+}
+.kpi-card .kpi-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.kpi-icon{ width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; }
+.kpi-card .trend{ font-size:11px; font-weight:700; display:flex; align-items:center; gap:2px; padding:3px 7px; border-radius:20px; }
+.trend.up{ color:var(--teal-600); background:var(--teal-100); }
+.trend.down{ color:var(--red-600); background:var(--red-100); }
+.kpi-value{ font-family:var(--font-mono); font-size:26px; font-weight:600; color:var(--text-900); letter-spacing:-.5px; }
+.kpi-label{ font-size:12px; color:var(--text-500); margin-top:4px; font-weight:500; }
+
+/* ============ CHART CARDS ============ */
+.grid-2{ }
+.grid-3{ }
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); padding:20px; }
+.card-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.card-head h3{ font-family:var(--font-display); font-size:13.5px; font-weight:700; color:var(--text-900); }
+.card-head .sub{ font-size:11px; color:var(--text-500); margin-top:2px; font-weight:400;}
+.seg{ display:flex; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:2px; }
+.seg button{ border:none; background:transparent; font-size:11px; font-weight:600; color:var(--text-500); padding:5px 10px; border-radius:6px; }
+.seg button.active{ background:var(--surface); color:var(--blue-600); box-shadow:var(--shadow-sm); }
+.chart-wrap{ position:relative; height:230px; }
+.chart-wrap.sm{ height:180px; }
+
+.legend-row{ display:flex; gap:16px; margin-top:14px; flex-wrap:wrap; }
+.legend-row .li{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text-700); font-weight:500; }
+.legend-row .sw{ width:9px; height:9px; border-radius:3px; }
+
+/* donut center label */
+.donut-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; }
+.donut-center .v{ font-family:var(--font-mono); font-size:20px; font-weight:600; color:var(--text-900); }
+.donut-center .l{ font-size:10px; color:var(--text-500); }
+
+/* ============ ACTIVITY / TIMELINE ============ */
+.activity-list{ display:flex; flex-direction:column; }
+.activity-item{ display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+.activity-item:last-child{ border-bottom:none; padding-bottom:0;}
+.activity-item:first-child{ padding-top:0; }
+.act-ico{ width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.act-body{ flex:1; min-width:0; }
+.act-body .t{ font-size:12.5px; font-weight:600; color:var(--text-900); }
+.act-body .d{ font-size:11.5px; color:var(--text-500); margin-top:1px; }
+.act-time{ font-size:10.5px; color:var(--text-400); white-space:nowrap; font-family:var(--font-mono); }
+
+/* ============ STATUS BADGES (seal style) ============ */
+.badge{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; letter-spacing:.2px; border:1px solid transparent;}
+.badge .dot{ width:5px; height:5px; border-radius:50%; }
+.badge.approved{ background:var(--teal-100); color:var(--teal-600); border-color:rgba(14,155,123,.25); }
+.badge.approved .dot{ background:var(--teal-600); }
+.badge.pending{ background:var(--amber-100); color:var(--amber-600); border-color:rgba(196,130,14,.25); }
+.badge.pending .dot{ background:var(--amber-600); }
+.badge.rejected{ background:var(--red-100); color:var(--red-600); border-color:rgba(208,57,43,.25); }
+.badge.rejected .dot{ background:var(--red-600); }
+.badge.active-lic{ background:var(--blue-100); color:var(--blue-600); }
+.badge.suspended{ background:var(--surface-2); color:var(--text-500); border-color:var(--border); }
+
+/* ============ TOOLBAR ============ */
+.toolbar{ display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+.tbox{ display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 12px; color:var(--text-400); }
+.tbox input, .tbox select{ border:none; outline:none; background:transparent; font-size:12.5px; color:var(--text-900); font-family:inherit; min-width:120px;}
+.tbox.grow{ flex:1; min-width:200px; }
+.btn{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; padding:9px 14px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text-700); white-space:nowrap; transition:background .15s;}
+.btn:hover{ background:var(--surface-2); }
+.btn.primary{ background:linear-gradient(135deg,var(--blue-600),var(--ink-700)); color:#fff; border:none; box-shadow:var(--shadow-sm); }
+.btn.primary:hover{ filter:brightness(1.06); }
+.btn.ghost-green{ color:var(--teal-600); border-color:rgba(14,155,123,.3); background:var(--teal-100); }
+.spacer{ flex:1; }
+
+/* ============ TABLE ============ */
+.table-card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); overflow:hidden; }
+table{ width:100%; border-collapse:collapse; }
+thead th{ text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-500); font-weight:700; padding:13px 18px; background:var(--surface-2); border-bottom:1px solid var(--border); white-space:nowrap; }
+thead th.sortable{ cursor:pointer; user-select:none; }
+thead th .material-symbols-rounded{ font-size:14px; vertical-align:-2px; opacity:.5; }
+tbody td{ padding:13px 18px; font-size:12.5px; color:var(--text-700); border-bottom:1px solid var(--border); }
+tbody tr:last-child td{ border-bottom:none; }
+tbody tr:hover{ background:var(--surface-2); }
+.cell-main{ font-weight:600; color:var(--text-900); }
+.cell-sub{ font-size:11px; color:var(--text-500); margin-top:1px; }
+.mono{ font-family:var(--font-mono); font-size:12px; }
+.row-actions{ display:flex; gap:4px; }
+.mini-btn{ width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:var(--surface); display:flex; align-items:center; justify-content:center; color:var(--text-500); }
+.mini-btn:hover{ background:var(--surface-2); color:var(--blue-600); }
+.mini-btn .material-symbols-rounded{ font-size:16px; }
+
+.pagination{ display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-top:1px solid var(--border); }
+.pagination .info{ font-size:11.5px; color:var(--text-500); }
+.pg-btns{ display:flex; gap:4px; }
+.pg-btn{ min-width:30px; height:30px; border-radius:8px; border:1px solid var(--border); background:var(--surface); font-size:12px; color:var(--text-700); font-weight:600; }
+.pg-btn.active{ background:var(--blue-600); border-color:var(--blue-600); color:#fff; }
+
+.co-cell{ display:flex; align-items:center; gap:10px; }
+.co-logo{ width:34px; height:34px; border-radius:9px; background:var(--blue-100); color:var(--blue-600); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; font-size:12px; flex-shrink:0; }
+
+/* ============ FINDINGS SUBMISSION ============ */
+.form-grid{ }
+.field label{ display:block; font-size:12px; font-weight:600; color:var(--text-700); margin-bottom:7px; }
+.field .hint{ font-size:10.5px; color:var(--text-400); font-weight:400; margin-left:4px;}
+.field select, .field input[type=text], .field input[type=date], .field textarea{
+  width:100%; border:1px solid var(--border); background:var(--surface-2); border-radius:10px;
+  padding:11px 13px; font-size:13px; color:var(--text-900); font-family:inherit; outline:none; transition:border-color .15s;
+}
+.field select:focus, .field input:focus, .field textarea:focus{ border-color:var(--blue-500); background:var(--surface); }
+.field textarea{ resize:vertical; min-height:90px; }
+
+.dropzone{
+  border:2px dashed var(--border); border-radius:14px; padding:34px 20px; text-align:center;
+  background:var(--surface-2); transition:border-color .15s, background .15s; cursor:pointer;
+}
+.dropzone.drag{ border-color:var(--blue-500); background:var(--blue-50); }
+.dropzone .dz-ico{ width:52px; height:52px; border-radius:14px; background:var(--blue-100); color:var(--blue-600); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; }
+.dropzone .dz-t{ font-size:13.5px; font-weight:600; color:var(--text-900); }
+.dropzone .dz-s{ font-size:11.5px; color:var(--text-500); margin-top:4px; }
+.dropzone .dz-s b{ color:var(--blue-600); font-weight:600; }
+
+.file-list{ display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+.file-row{ display:flex; align-items:center; gap:11px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.file-ico{ width:34px; height:34px; border-radius:9px; background:var(--red-100); color:var(--red-600); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.file-ico.img{ background:var(--blue-100); color:var(--blue-600); }
+.file-ico.doc{ background:var(--teal-100); color:var(--teal-600); }
+.file-meta{ flex:1; min-width:0; }
+.file-meta .n{ font-size:12px; font-weight:600; color:var(--text-900); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.file-meta .s{ font-size:10.5px; color:var(--text-500); }
+.file-bar{ width:100%; height:4px; background:var(--border); border-radius:4px; margin-top:5px; overflow:hidden; }
+.file-bar i{ display:block; height:100%; background:var(--teal-600); border-radius:4px; }
+.file-remove{ width:26px; height:26px; border-radius:8px; border:none; background:transparent; color:var(--text-400); flex-shrink:0; }
+.file-remove:hover{ color:var(--red-600); background:var(--red-100); }
+
+.form-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:22px; padding-top:18px; border-top:1px solid var(--border); }
+
+/* ============ TIMELINE VIEW (submission history) ============ */
+.timeline{ position:relative; padding-left:28px; }
+.timeline::before{ content:""; position:absolute; left:9px; top:6px; bottom:6px; width:2px; background:var(--border); }
+.tl-item{ position:relative; padding-bottom:26px; }
+.tl-item:last-child{ padding-bottom:0; }
+.tl-dot{ position:absolute; left:-28px; top:2px; width:20px; height:20px; border-radius:50%; background:var(--surface); border:2px solid var(--blue-500); display:flex; align-items:center; justify-content:center; }
+.tl-dot.approved{ border-color:var(--teal-600); }
+.tl-dot.rejected{ border-color:var(--red-600); }
+.tl-dot .material-symbols-rounded{ font-size:11px; }
+.tl-card{ background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:13px 15px; }
+.tl-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; flex-wrap:wrap; gap:6px;}
+.tl-top .n{ font-size:12.5px; font-weight:700; color:var(--text-900); }
+.tl-date{ font-size:10.5px; color:var(--text-400); font-family:var(--font-mono); }
+.tl-desc{ font-size:12px; color:var(--text-500); margin-top:3px; }
+.tl-files{ display:flex; gap:6px; margin-top:9px; flex-wrap:wrap; }
+.tl-chip{ display:flex; align-items:center; gap:5px; font-size:10.5px; font-weight:600; color:var(--text-700); background:var(--surface); border:1px solid var(--border); padding:4px 9px 4px 6px; border-radius:20px; }
+.tl-chip .material-symbols-rounded{ font-size:13px; color:var(--text-400); }
+
+/* ============ MC DETAIL DRAWER ============ */
+.overlay{ position:fixed; inset:0; background:rgba(9,16,32,.5); backdrop-filter:blur(2px); z-index:50; opacity:0; pointer-events:none; transition:opacity .2s; }
+.overlay.open{ opacity:1; pointer-events:auto; }
+.drawer{
+  position:fixed; top:0; right:-460px; width:440px; height:100%; background:var(--surface); z-index:60;
+  box-shadow:var(--shadow-lg); transition:right .28s ease; overflow-y:auto; border-left:1px solid var(--border);
+}
+.drawer.open{ right:0; }
+.drawer-head{ padding:22px 24px; border-bottom:1px solid var(--border); display:flex; align-items:flex-start; justify-content:space-between; background:linear-gradient(135deg,var(--ink-900),var(--ink-700)); color:#fff; }
+.drawer-head .co-logo{ background:rgba(255,255,255,.14); color:#fff; width:44px; height:44px; border-radius:12px; font-size:14px; }
+.drawer-head h3{ font-family:var(--font-display); font-size:15px; margin-top:10px; }
+.drawer-head p{ font-size:11.5px; color:#B7C4E4; margin-top:2px; }
+.drawer-close{ width:30px; height:30px; border-radius:8px; background:rgba(255,255,255,.12); border:none; color:#fff; display:flex; align-items:center; justify-content:center; }
+.drawer-body{ padding:22px 24px; }
+.dinfo-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px 14px; margin-bottom:22px; }
+.dinfo-grid .full{ grid-column:1/-1; }
+.dinfo-grid .label{ font-size:10.5px; color:var(--text-400); text-transform:uppercase; letter-spacing:.4px; font-weight:700; margin-bottom:4px; }
+.dinfo-grid .val{ font-size:13px; color:var(--text-900); font-weight:600; }
+.drawer-sub{ font-family:var(--font-display); font-size:12.5px; font-weight:700; color:var(--text-900); margin:20px 0 12px; padding-top:18px; border-top:1px solid var(--border); }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1240px){
+  /* kpi-grid / grid-2 / grid-3 responsiveness now handled by Tailwind classes in the markup */
+}
+@media (max-width:900px){
+  .shell{ grid-template-columns:0 1fr; }
+  .sidebar{ position:fixed; left:-264px; width:264px; height:100%; z-index:70; transition:left .25s; }
+  .sidebar.open{ left:0; }
+  /* kpi-grid / grid-3 / form-grid responsiveness now handled by Tailwind classes in the markup */
+  .search-box{ display:none; }
+}
+.hamburger{ display:none; }
+@media (max-width:900px){ .hamburger{ display:flex; } }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><span>BI</span></div>
+      <div class="brand-text">
+        <div class="name">SIWAS KUPVA BB</div>
+        <div class="sub">Sistem Pengawasan PVA Bukan Bank</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">Utama</div>
+      <a class="nav-item active" data-page="dashboard"><span class="material-symbols-rounded">grid_view</span>Dashboard</a>
+      <a class="nav-item" data-page="moneychanger"><span class="material-symbols-rounded">apartment</span>Money Changer</a>
+
+      <div class="nav-label">Pengawasan</div>
+      <a class="nav-item" data-page="findings"><span class="material-symbols-rounded">upload_file</span>Findings Submission</a>
+      <a class="nav-item" data-page="history"><span class="material-symbols-rounded">history</span>Submission History <span class="badge-count badge" style="background:var(--amber-100);color:var(--amber-600);padding:1px 7px;font-size:9.5px;">12</span></a>
+      <a class="nav-item" data-page="consumer"><span class="material-symbols-rounded">currency_exchange</span>Consumer Transactions</a>
+
+      <div class="nav-label">Sistem</div>
+      <a class="nav-item" data-page="reports"><span class="material-symbols-rounded">summarize</span>Reports</a>
+      <a class="nav-item" data-page="users"><span class="material-symbols-rounded">manage_accounts</span>User Management</a>
+      <a class="nav-item" data-page="settings"><span class="material-symbols-rounded">settings</span>Settings</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="status-pill"><span class="dot"></span> Terhubung aman · TLS 1.3</div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn hamburger" id="burgerBtn"><span class="material-symbols-rounded">menu</span></button>
+      <div>
+        <div class="page-title" id="pageTitle">Dashboard Pengawasan</div>
+        <div class="page-crumb" id="pageCrumb">Beranda / Dashboard</div>
+      </div>
+      <div class="search-box"><span class="material-symbols-rounded">search</span><input type="text" placeholder="Cari money changer, no. izin, laporan…"></div>
+      <div class="topbar-actions">
+        <button class="theme-toggle" id="themeToggle"><div class="knob"><span class="material-symbols-rounded" id="themeIcon">light_mode</span></div></button>
+        <button class="icon-btn"><span class="material-symbols-rounded">notifications</span><span class="dot-badge"></span></button>
+        <button class="icon-btn"><span class="material-symbols-rounded">help</span></button>
+        <div class="profile-chip">
+          <div class="avatar">RN</div>
+          <div class="who"><div class="n">Raden Noer</div><div class="r">Supervisor · KPw Sumsel</div></div>
+          <span class="material-symbols-rounded" style="font-size:16px;color:var(--text-400)">expand_more</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ============================================================ PAGE: DASHBOARD ============================================================ -->
+      <section class="page active" id="page-dashboard">
+        <div class="kpi-grid grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--blue-100);color:var(--blue-600)"><span class="material-symbols-rounded">apartment</span></div><span class="trend up"><span class="material-symbols-rounded" style="font-size:12px">arrow_upward</span>4.2%</span></div>
+            <div class="kpi-value">184</div><div class="kpi-label">Money Changer Terdaftar</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--teal-100);color:var(--teal-600)"><span class="material-symbols-rounded">description</span></div><span class="trend up"><span class="material-symbols-rounded" style="font-size:12px">arrow_upward</span>11%</span></div>
+            <div class="kpi-value">1,032</div><div class="kpi-label">Total Dokumen Diajukan</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--amber-100);color:var(--amber-600)"><span class="material-symbols-rounded">hourglass_top</span></div><span class="trend down"><span class="material-symbols-rounded" style="font-size:12px">arrow_downward</span>2.1%</span></div>
+            <div class="kpi-value">47</div><div class="kpi-label">Menunggu Verifikasi</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--teal-100);color:var(--teal-600)"><span class="material-symbols-rounded">verified</span></div><span class="trend up"><span class="material-symbols-rounded" style="font-size:12px">arrow_upward</span>6.4%</span></div>
+            <div class="kpi-value">912</div><div class="kpi-label">Disetujui</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--red-100);color:var(--red-600)"><span class="material-symbols-rounded">cancel</span></div><span class="trend down"><span class="material-symbols-rounded" style="font-size:12px">arrow_downward</span>0.8%</span></div>
+            <div class="kpi-value">73</div><div class="kpi-label">Ditolak</div>
+          </div>
+        </div>
+
+        <div class="grid-2 grid grid-cols-1 xl:grid-cols-[1.6fr_1fr] gap-4 mb-4">
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Tren Pengajuan Bulanan</h3><div class="sub">Jumlah dokumen findings diajukan per bulan</div></div>
+              <div class="seg"><button class="active">2026</button><button>2025</button></div>
+          </div>
+            <div class="chart-wrap"><canvas id="chartMonthly"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Status Pengajuan</h3><div class="sub">Distribusi status seluruh dokumen</div></div></div>
+            <div class="chart-wrap sm" style="position:relative;">
+              <canvas id="chartStatus"></canvas>
+              <div class="donut-center"><div class="v">1,032</div><div class="l">Total</div></div>
+            </div>
+            <div class="legend-row">
+              <div class="li"><span class="sw" style="background:var(--teal-600)"></span>Disetujui 88%</div>
+              <div class="li"><span class="sw" style="background:var(--amber-600)"></span>Pending 5%</div>
+              <div class="li"><span class="sw" style="background:var(--red-600)"></span>Ditolak 7%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 grid grid-cols-1 xl:grid-cols-[1.6fr_1fr] gap-4 mb-4">
+          <div class="card">
+            <div class="card-head">
+              <div><h3>Transaksi Valuta Asing — Beli vs Jual</h3><div class="sub">Volume transaksi konsumen (Rp miliar)</div></div>
+              <div class="seg"><button class="active">Bulanan</button><button>Harian</button></div>
+          </div>
+            <div class="chart-wrap"><canvas id="chartFx"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Aktivitas Terbaru</h3><div class="sub">Log sistem real-time</div></div><a class="link-more" href="#">Lihat semua <span class="material-symbols-rounded" style="font-size:14px">chevron_right</span></a></div>
+            <div class="activity-list" id="activityList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ PAGE: MONEY CHANGER ============================================================ -->
+      <section class="page" id="page-moneychanger">
+        <div class="toolbar">
+          <div class="tbox grow"><span class="material-symbols-rounded" style="font-size:17px">search</span><input placeholder="Cari nama perusahaan atau nomor izin…"></div>
+          <div class="tbox"><span class="material-symbols-rounded" style="font-size:17px">location_city</span><select><option>Semua Provinsi</option><option>Sumatera Selatan</option><option>Lampung</option><option>Bengkulu</option><option>Jambi</option></select></div>
+          <div class="tbox"><span class="material-symbols-rounded" style="font-size:17px">home_pin</span><select><option>Semua Kota</option><option>Palembang</option><option>Lubuklinggau</option><option>Prabumulih</option></select></div>
+          <div class="tbox"><span class="material-symbols-rounded" style="font-size:17px">verified_user</span><select><option>Semua Status</option><option>Aktif</option><option>Ditangguhkan</option><option>Kedaluwarsa</option></select></div>
+          <div class="spacer"></div>
+          <button class="btn"><span class="material-symbols-rounded" style="font-size:16px">download</span>Excel</button>
+          <button class="btn"><span class="material-symbols-rounded" style="font-size:16px">picture_as_pdf</span>PDF</button>
+          <button class="btn primary"><span class="material-symbols-rounded" style="font-size:16px">add</span>Tambah Money Changer</button>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead><tr>
+              <th class="sortable">Perusahaan <span class="material-symbols-rounded">unfold_more</span></th>
+              <th>No. Izin</th><th>Kota / Provinsi</th><th>Penanggung Jawab</th><th class="sortable">Status <span class="material-symbols-rounded">unfold_more</span></th><th>Aksi</th>
+            </tr></thead>
+            <tbody id="mcTableBody"></tbody>
+          </table>
+          <div class="pagination">
+            <div class="info">Menampilkan 1–7 dari 7 entri</div>
+            <div class="pg-btns"><button class="pg-btn">‹</button><button class="pg-btn active">1</button><button class="pg-btn">2</button><button class="pg-btn">›</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ PAGE: FINDINGS SUBMISSION ============================================================ -->
+      <section class="page" id="page-findings">
+        <div class="grid-2 grid grid-cols-1 xl:grid-cols-[1.4fr_1fr] gap-4 items-start">
+          <div class="card">
+            <div class="card-head"><div><h3>Formulir Pengajuan Findings</h3><div class="sub">Lengkapi detail temuan dan unggah dokumen pendukung</div></div></div>
+
+            <div class="form-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="field">
+                <label>Money Changer</label>
+                <select><option>PT Try Dharma Perdana</option><option>PT Sinar Valuta Asing Palembang</option><option>PT Makmur Alam Jaya</option><option>PT Berkat Sukses Bersama</option><option>PT Sumber Daya Usaha</option><option>PT Sentosa Valasindo Abadi</option><option>PT Sentral Megah Sentosa</option></select>
+              </div>
+              <div class="field">
+                <label>Kategori Temuan</label>
+                <select><option>Kepatuhan Pelaporan LTKM</option><option>Kelengkapan Dokumen KYC</option><option>Modal Disetor</option><option>Penatausahaan Kas</option><option>Lainnya</option></select>
+              </div>
+              <div class="field">
+                <label>Tanggal Pengajuan</label>
+                <input type="date" value="2026-07-25">
+              </div>
+              <div class="field">
+                <label>Tanggal Target Selesai</label>
+                <input type="date" value="2026-08-15">
+              </div>
+              <div class="field">
+                <label>Penanggung Jawab</label>
+                <select><option>Edwin Apriansyah</option><option>Karina Nisa Aprilia</option><option>Theodora Stefany</option><option>Eva Ariesty</option></select>
+              </div>
+              <div class="field">
+                <label>Tingkat Urgensi</label>
+                <select><option>Rendah</option><option selected>Sedang</option><option>Tinggi</option></select>
+              </div>
+              <div class="field" style="grid-column:1/-1;">
+                <label>Deskripsi Temuan <span class="hint">Jelaskan temuan secara rinci</span></label>
+                <textarea placeholder="Contoh: Ditemukan ketidaksesuaian antara laporan transaksi harian dengan bukti fisik kas pada periode…"></textarea>
+              </div>
+              <div class="field" style="grid-column:1/-1;">
+                <label>Tindak Lanjut Temuan / Komitmen <span class="hint">Rencana perbaikan atau komitmen dari Money Changer</span></label>
+                <textarea placeholder="Contoh: Money Changer berkomitmen menyelesaikan rekonsiliasi kas dan menyampaikan bukti perbaikan paling lambat 15 Agustus 2026…"></textarea>
+              </div>
+            </div>
+
+            <div style="margin-top:18px;">
+              <label style="display:block; font-size:12px; font-weight:600; color:var(--text-700); margin-bottom:9px;">Unggah Dokumen</label>
+              <div class="dropzone" id="dropzone">
+                <div class="dz-ico"><span class="material-symbols-rounded" style="font-size:26px">cloud_upload</span></div>
+                <div class="dz-t">Seret &amp; lepas berkas di sini</div>
+                <div class="dz-s">atau <b>klik untuk memilih berkas</b> · PDF, JPG, PNG, XLSX — maks. 10MB/berkas</div>
+              </div>
+              <div class="file-list" id="fileList">
+                <div class="file-row">
+                  <div class="file-ico"><span class="material-symbols-rounded" style="font-size:18px">picture_as_pdf</span></div>
+                  <div class="file-meta"><div class="n">BA-Pemeriksaan-Kas-Juli2026.pdf</div><div class="s">2.4 MB · selesai diunggah</div></div>
+                  <button class="file-remove"><span class="material-symbols-rounded" style="font-size:16px">close</span></button>
+                </div>
+                <div class="file-row">
+                  <div class="file-ico img"><span class="material-symbols-rounded" style="font-size:18px">image</span></div>
+                  <div class="file-meta"><div class="n">Foto-Bukti-Kas-Fisik.jpg</div><div class="s">1.1 MB · selesai diunggah</div></div>
+                  <button class="file-remove"><span class="material-symbols-rounded" style="font-size:16px">close</span></button>
+                </div>
+                <div class="file-row">
+                  <div class="file-ico doc"><span class="material-symbols-rounded" style="font-size:18px">table_chart</span></div>
+                  <div class="file-meta"><div class="n">Rekap-Transaksi-Harian.xlsx</div><div class="s">640 KB · mengunggah…</div>
+                    <div class="file-bar"><i style="width:64%"></i></div>
+                  </div>
+                  <button class="file-remove"><span class="material-symbols-rounded" style="font-size:16px">close</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn">Simpan sebagai Draf</button>
+              <button class="btn primary"><span class="material-symbols-rounded" style="font-size:16px">send</span>Ajukan Findings</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Pratinjau Berkas</h3></div>
+            <div style="border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--surface-2);">
+              <div style="height:200px; display:flex; align-items:center; justify-content:center; background:repeating-linear-gradient(45deg, var(--border) 0 1px, transparent 1px 14px);">
+                <span class="material-symbols-rounded" style="font-size:46px; color:var(--text-400)">description</span>
+              </div>
+              <div style="padding:12px 14px; border-top:1px solid var(--border);">
+                <div style="font-size:12px; font-weight:700; color:var(--text-900)">BA-Pemeriksaan-Kas-Juli2026.pdf</div>
+                <div style="font-size:11px; color:var(--text-500); margin-top:2px;">Diunggah 25 Jul 2026, 09:41 · 2.4 MB</div>
+              </div>
+            </div>
+            <div class="drawer-sub" style="margin-top:18px; padding-top:0; border-top:none;">Checklist Kelengkapan</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; align-items:center; gap:9px; font-size:12px; color:var(--text-700);"><span class="material-symbols-rounded" style="font-size:17px; color:var(--teal-600)">check_circle</span>Identitas Money Changer sesuai</div>
+              <div style="display:flex; align-items:center; gap:9px; font-size:12px; color:var(--text-700);"><span class="material-symbols-rounded" style="font-size:17px; color:var(--teal-600)">check_circle</span>Kategori temuan dipilih</div>
+              <div style="display:flex; align-items:center; gap:9px; font-size:12px; color:var(--text-400);"><span class="material-symbols-rounded" style="font-size:17px;">radio_button_unchecked</span>Minimal 1 dokumen pendukung</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ PAGE: SUBMISSION HISTORY ============================================================ -->
+      <section class="page" id="page-history">
+        <div class="toolbar">
+          <div class="tbox grow"><span class="material-symbols-rounded" style="font-size:17px">search</span><input placeholder="Cari berdasarkan money changer atau kategori…"></div>
+          <div class="tbox"><span class="material-symbols-rounded" style="font-size:17px">event</span><input type="date" style="min-width:0"></div>
+          <div class="tbox"><span class="material-symbols-rounded" style="font-size:17px">flag</span><select><option>Semua Status</option><option>Disetujui</option><option>Pending</option><option>Ditolak</option></select></div>
+          <div class="tbox"><span class="material-symbols-rounded" style="font-size:17px">category</span><select><option>Semua Kategori</option><option>LTKM</option><option>KYC</option><option>Modal</option></select></div>
+          <div class="spacer"></div>
+          <div class="seg"><button class="active" id="viewTableBtn">Tabel</button><button id="viewTimelineBtn">Timeline</button></div>
+          <button class="btn"><span class="material-symbols-rounded" style="font-size:16px">download</span>Excel</button>
+          <button class="btn"><span class="material-symbols-rounded" style="font-size:16px">picture_as_pdf</span>PDF</button>
+        </div>
+
+        <div id="historyTableView" class="table-card">
+          <table>
+            <thead><tr>
+              <th>ID</th><th>Money Changer</th><th>Kategori</th><th class="sortable">Tanggal <span class="material-symbols-rounded">unfold_more</span></th><th>Berkas</th><th>Status</th><th>Aksi</th>
+            </tr></thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+          <div class="pagination">
+            <div class="info">Menampilkan 1–7 dari 1,032 entri</div>
+            <div class="pg-btns"><button class="pg-btn">‹</button><button class="pg-btn active">1</button><button class="pg-btn">2</button><button class="pg-btn">3</button><button class="pg-btn">…</button><button class="pg-btn">›</button></div>
+          </div>
+        </div>
+
+        <div id="historyTimelineView" class="card" style="display:none;">
+          <div class="timeline" id="timelineWrap"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ PAGE: CONSUMER TRANSACTIONS ============================================================ -->
+      <section class="page" id="page-consumer">
+        <div class="toolbar">
+          <div class="tbox"><span class="material-symbols-rounded" style="font-size:17px">calendar_month</span><select><option>Bulan Ini</option><option>Kuartal Ini</option><option>Tahun 2026</option><option>Kustom</option></select></div>
+          <div class="tbox"><span class="material-symbols-rounded" style="font-size:17px">apartment</span><select><option>Semua Money Changer</option><option>PT Try Dharma Perdana</option><option>PT Sinar Valuta Asing Palembang</option><option>PT Makmur Alam Jaya</option><option>PT Berkat Sukses Bersama</option><option>PT Sumber Daya Usaha</option><option>PT Sentosa Valasindo Abadi</option><option>PT Sentral Megah Sentosa</option></select></div>
+          <div class="spacer"></div>
+          <button class="btn ghost-green"><span class="material-symbols-rounded" style="font-size:16px">download</span>Ekspor Ringkasan</button>
+        </div>
+
+        <div class="kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--blue-100);color:var(--blue-600)"><span class="material-symbols-rounded">groups</span></div><span class="trend up"><span class="material-symbols-rounded" style="font-size:12px">arrow_upward</span>8.1%</span></div>
+            <div class="kpi-value">6,428</div><div class="kpi-label">Total Konsumen</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--teal-100);color:var(--teal-600)"><span class="material-symbols-rounded">payments</span></div><span class="trend up"><span class="material-symbols-rounded" style="font-size:12px">arrow_upward</span>14%</span></div>
+            <div class="kpi-value">Rp 284M</div><div class="kpi-label">Volume Transaksi</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--amber-100);color:var(--amber-600)"><span class="material-symbols-rounded">receipt_long</span></div><span class="trend up"><span class="material-symbols-rounded" style="font-size:12px">arrow_upward</span>3.4%</span></div>
+            <div class="kpi-value">Rp 4.4jt</div><div class="kpi-label">Rata-rata Nilai Transaksi</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--red-100);color:var(--red-600)"><span class="material-symbols-rounded">swap_horiz</span></div><span class="trend down"><span class="material-symbols-rounded" style="font-size:12px">arrow_downward</span>1.2%</span></div>
+            <div class="kpi-value">9,741</div><div class="kpi-label">Jumlah Transaksi</div>
+          </div>
+        </div>
+
+        <div class="grid-2 grid grid-cols-1 xl:grid-cols-[1.6fr_1fr] gap-4 mb-4">
+          <div class="card">
+            <div class="card-head"><div><h3>Beli vs Jual Valuta Asing</h3><div class="sub">Volume harian, 14 hari terakhir (Rp juta)</div></div></div>
+            <div class="chart-wrap"><canvas id="chartBuySell"></canvas></div>
+            <div class="legend-row"><div class="li"><span class="sw" style="background:var(--blue-600)"></span>Beli (Bank → Konsumen)</div><div class="li"><span class="sw" style="background:var(--teal-600)"></span>Jual (Konsumen → Bank)</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Mata Uang Paling Diperdagangkan</h3></div>
+            <div class="chart-wrap sm" style="position:relative;">
+              <canvas id="chartCurrency"></canvas>
+              <div class="donut-center"><div class="v">6</div><div class="l">Mata Uang</div></div>
+            </div>
+            <div class="legend-row">
+              <div class="li"><span class="sw" style="background:#1D5FD6"></span>USD 38%</div>
+              <div class="li"><span class="sw" style="background:#0E9B7B"></span>SGD 24%</div>
+              <div class="li"><span class="sw" style="background:#C9A24B"></span>EUR 16%</div>
+              <div class="li"><span class="sw" style="background:#C4820E"></span>MYR 12%</div>
+              <div class="li"><span class="sw" style="background:#8B9AB8"></span>Lainnya 10%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h3>Tren Transaksi Konsumen Bulanan</h3><div class="sub">Jumlah konsumen unik &amp; nilai transaksi, Jan–Jul 2026</div></div></div>
+          <div class="chart-wrap"><canvas id="chartConsumerTrend"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ PAGE: REPORTS / SUPERVISION SCHEDULE ============================================================ -->
+      <section class="page" id="page-reports">
+        <div class="section-head">
+          <div><h2>Penjadwalan Pengawasan Bulanan</h2><div class="desc">Siklus pengawasan seluruh Money Changer terdaftar — Juli 2026</div></div>
+        </div>
+
+        <div class="kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--teal-100);color:var(--teal-600)"><span class="material-symbols-rounded">task_alt</span></div></div>
+            <div class="kpi-value">3</div><div class="kpi-label">Selesai Diawasi (2026)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--blue-100);color:var(--blue-600)"><span class="material-symbols-rounded">event_upcoming</span></div></div>
+            <div class="kpi-value">3</div><div class="kpi-label">Sedang Dijadwalkan</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--amber-100);color:var(--amber-600)"><span class="material-symbols-rounded">event_repeat</span></div></div>
+            <div class="kpi-value">Triwulanan</div><div class="kpi-label">Frekuensi Siklus</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><div class="kpi-icon" style="background:var(--red-100);color:var(--red-600)"><span class="material-symbols-rounded">percent</span></div></div>
+            <div class="kpi-value">100%</div><div class="kpi-label">Kepatuhan Jadwal</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="tbox grow"><span class="material-symbols-rounded" style="font-size:17px">search</span><input placeholder="Cari nama KUPVA…"></div>
+          <div class="tbox"><span class="material-symbols-rounded" style="font-size:17px">calendar_month</span><select><option>Tahun 2026</option><option>Tahun 2025</option></select></div>
+          <div class="tbox"><span class="material-symbols-rounded" style="font-size:17px">flag</span><select><option>Semua Status</option><option>Selesai</option><option>Terjadwal</option></select></div>
+          <div class="spacer"></div>
+          <button class="btn"><span class="material-symbols-rounded" style="font-size:16px">download</span>Excel</button>
+          <button class="btn"><span class="material-symbols-rounded" style="font-size:16px">picture_as_pdf</span>PDF</button>
+          <button class="btn primary"><span class="material-symbols-rounded" style="font-size:16px">add</span>Jadwalkan Pengawasan</button>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead><tr>
+              <th>KUPVA</th><th>Jenis Pengawasan</th><th class="sortable">Bulan Jadwal <span class="material-symbols-rounded">unfold_more</span></th><th>Tanggal Pelaksanaan</th><th>Petugas Pemeriksa</th><th>Status</th><th>Aksi</th>
+            </tr></thead>
+            <tbody id="scheduleTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="section-head" style="margin-top:26px;">
+          <div><h2>Linimasa Siklus Pengawasan</h2><div class="desc">Riwayat &amp; rencana pengawasan per KUPVA sepanjang 2026</div></div>
+        </div>
+        <div class="grid-2 grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+          <div class="card">
+            <div class="card-head"><div><h3>PT Try Dharma Perdana</h3><div class="sub">No. Izin KEP-084/PVA/2019 · Palembang</div></div></div>
+            <div class="timeline" id="tlTryDharma"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>PT Berkat Sukses Bersama</h3><div class="sub">No. Izin KEP-112/PVA/2020 · Palembang</div></div></div>
+            <div class="timeline" id="tlBerkatSukses"></div>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="page-users">
+        <div class="card" style="text-align:center; padding:70px 20px;">
+          <div class="dz-ico" style="margin:0 auto 16px; background:var(--teal-100); color:var(--teal-600);"><span class="material-symbols-rounded" style="font-size:28px">manage_accounts</span></div>
+          <h3 style="font-family:var(--font-display); font-size:15px; margin-bottom:6px;">Manajemen Pengguna</h3>
+          <p style="font-size:12.5px; color:var(--text-500); max-width:360px; margin:0 auto;">Kelola akses supervisor internal, operator Money Changer, dan administrator sistem.</p>
+        </div>
+      </section>
+      <section class="page" id="page-settings">
+        <div class="card" style="text-align:center; padding:70px 20px;">
+          <div class="dz-ico" style="margin:0 auto 16px; background:var(--amber-100); color:var(--amber-600);"><span class="material-symbols-rounded" style="font-size:28px">settings</span></div>
+          <h3 style="font-family:var(--font-display); font-size:15px; margin-bottom:6px;">Pengaturan Sistem</h3>
+          <p style="font-size:12.5px; color:var(--text-500); max-width:360px; margin:0 auto;">Konfigurasi preferensi notifikasi, kebijakan kata sandi, dan integrasi sistem.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ MC DETAIL DRAWER ============ -->
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <button class="drawer-close" id="drawerClose"><span class="material-symbols-rounded" style="font-size:17px">close</span></button>
+  </div>
+  <div style="padding:0 24px; margin-top:-46px;">
+    <div class="co-logo" style="width:48px;height:48px;font-size:15px;">TD</div>
+    <h3 style="font-family:var(--font-display); font-size:16px; margin-top:12px; color:var(--text-900);">PT Try Dharma Perdana</h3>
+    <p style="font-size:11.5px; color:var(--text-500); margin-top:2px;">Palembang, Sumatera Selatan</p>
+    <span class="badge active-lic" style="margin-top:10px;"><span class="dot" style="background:var(--blue-600)"></span>Izin Aktif</span>
+  </div>
+  <div class="drawer-body">
+    <div class="dinfo-grid">
+      <div><div class="label">No. Izin KUPVA BB</div><div class="val mono">KEP-084/PVA/2019</div></div>
+      <div><div class="label">Tanggal Terbit</div><div class="val">14 Mar 2019</div></div>
+      <div class="full"><div class="label">Alamat</div><div class="val" style="font-weight:500;">Jl. Kolonel Atmo No. 446, Palembang, Sumatera Selatan</div></div>
+      <div><div class="label">Penanggung Jawab</div><div class="val">Budi Santoso</div></div>
+      <div><div class="label">Jabatan</div><div class="val" style="font-weight:500;">Direktur Utama</div></div>
+      <div><div class="label">Telepon</div><div class="val mono">(0711) 355-XXXX</div></div>
+      <div><div class="label">Email</div><div class="val" style="font-weight:500;">ops@trydharmaperdana.co.id</div></div>
+    </div>
+    <div class="drawer-sub">Riwayat Pengajuan</div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="tl-card"><div class="tl-top"><span class="n">Kepatuhan LTKM — Q2 2026</span><span class="badge approved"><span class="dot"></span>Disetujui</span></div><div class="tl-desc">Diajukan 18 Jul 2026 · 3 berkas</div></div>
+      <div class="tl-card"><div class="tl-top"><span class="n">Kelengkapan KYC</span><span class="badge pending"><span class="dot"></span>Pending</span></div><div class="tl-desc">Diajukan 09 Jul 2026 · 2 berkas</div></div>
+      <div class="tl-card"><div class="tl-top"><span class="n">Penatausahaan Kas</span><span class="badge rejected"><span class="dot"></span>Ditolak</span></div><div class="tl-desc">Diajukan 22 Jun 2026 · 1 berkas</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ THEME ============ */
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+themeToggle.addEventListener('click', ()=>{
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme', isDark? '' : 'dark');
+  themeIcon.textContent = isDark? 'light_mode':'dark_mode';
+  safeRenderAllCharts(10);
+});
+
+/* ============ NAV / PAGE SWITCH ============ */
+const titles = {
+  dashboard:['Dashboard Pengawasan','Beranda / Dashboard'],
+  moneychanger:['Money Changer','Beranda / Money Changer'],
+  findings:['Findings Submission','Beranda / Pengawasan / Findings Submission'],
+  history:['Submission History','Beranda / Pengawasan / Submission History'],
+  consumer:['Consumer Transactions','Beranda / Pengawasan / Consumer Transactions'],
+  reports:['Reports','Beranda / Sistem / Reports'],
+  users:['User Management','Beranda / Sistem / User Management'],
+  settings:['Settings','Beranda / Sistem / Settings'],
+};
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+    const key = item.dataset.page;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+key).classList.add('active');
+    document.getElementById('pageTitle').textContent = titles[key][0];
+    document.getElementById('pageCrumb').textContent = titles[key][1];
+    document.getElementById('sidebar').classList.remove('open');
+    setTimeout(()=> safeRenderAllCharts(10), 30);
+  });
+});
+document.getElementById('burgerBtn')?.addEventListener('click', ()=> document.getElementById('sidebar').classList.toggle('open'));
+
+/* ============ HISTORY VIEW TOGGLE ============ */
+document.getElementById('viewTableBtn').addEventListener('click', function(){
+  this.classList.add('active'); document.getElementById('viewTimelineBtn').classList.remove('active');
+  document.getElementById('historyTableView').style.display='block';
+  document.getElementById('historyTimelineView').style.display='none';
+});
+document.getElementById('viewTimelineBtn').addEventListener('click', function(){
+  this.classList.add('active'); document.getElementById('viewTableBtn').classList.remove('active');
+  document.getElementById('historyTableView').style.display='none';
+  document.getElementById('historyTimelineView').style.display='block';
+});
+
+/* ============ DRAWER ============ */
+const drawer = document.getElementById('drawer'), overlay = document.getElementById('overlay');
+function openDrawer(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+function closeDrawer(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+overlay.addEventListener('click', closeDrawer);
+
+/* ============ DROPZONE ============ */
+const dz = document.getElementById('dropzone');
+['dragenter','dragover'].forEach(ev=> dz.addEventListener(ev, e=>{ e.preventDefault(); dz.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev=> dz.addEventListener(ev, e=>{ e.preventDefault(); dz.classList.remove('drag'); }));
+document.querySelectorAll('.file-remove').forEach(b=> b.addEventListener('click', e=> e.target.closest('.file-row').remove()));
+
+/* ============ MOCK DATA: ACTIVITY ============ */
+const activities = [
+  {ico:'upload_file', bg:'blue', t:'PT Try Dharma Perdana mengunggah temuan baru', d:'Kategori: Kepatuhan LTKM · 3 berkas', time:'2 mnt lalu'},
+  {ico:'check_circle', bg:'teal', t:'Pengajuan PT Sinar Valuta Asing Palembang disetujui', d:'Diverifikasi oleh Supervisor Edwin Apriansyah', time:'18 mnt lalu'},
+  {ico:'cancel', bg:'red', t:'Pengajuan PT Sentosa Valasindo Abadi ditolak', d:'Dokumen KYC tidak lengkap', time:'1 jam lalu'},
+  {ico:'apartment', bg:'blue', t:'Money Changer baru terdaftar', d:'PT Sentral Megah Sentosa — Palembang', time:'3 jam lalu'},
+  {ico:'hourglass_top', bg:'amber', t:'4 pengajuan menunggu tinjauan supervisor', d:'Batas waktu tinjauan: 27 Jul 2026', time:'5 jam lalu'},
+];
+const bgMap = {blue:['var(--blue-100)','var(--blue-600)'], teal:['var(--teal-100)','var(--teal-600)'], red:['var(--red-100)','var(--red-600)'], amber:['var(--amber-100)','var(--amber-600)']};
+document.getElementById('activityList').innerHTML = activities.map(a=>`
+  <div class="activity-item">
+    <div class="act-ico" style="background:${bgMap[a.bg][0]}; color:${bgMap[a.bg][1]}"><span class="material-symbols-rounded" style="font-size:17px">${a.ico}</span></div>
+    <div class="act-body"><div class="t">${a.t}</div><div class="d">${a.d}</div></div>
+    <div class="act-time">${a.time}</div>
+  </div>`).join('');
+
+/* ============ MOCK DATA: MONEY CHANGER TABLE ============ */
+const mcs = [
+  {code:'TD', name:'PT Try Dharma Perdana', lic:'KEP-084/PVA/2019', addr:'Jl. Kolonel Atmo No. 446, Palembang', city:'Palembang', prov:'Sumatera Selatan', pic:'Budi Santoso', status:'active'},
+  {code:'SV', name:'PT Sinar Valuta Asing Palembang', lic:'KEP-057/PVA/2017', addr:'Jl. Sayangan No. 164, Palembang', city:'Palembang', prov:'Sumatera Selatan', pic:'Siti Rahma', status:'active'},
+  {code:'MA', name:'PT Makmur Alam Jaya', lic:'KEP-093/PVA/2018', addr:'Jl. Beringin Janggut II No. 6/351, Palembang', city:'Palembang', prov:'Sumatera Selatan', pic:'Ahmad Fauzi', status:'pending'},
+  {code:'BS', name:'PT Berkat Sukses Bersama', lic:'KEP-112/PVA/2020', addr:'Jl. R. Sukamto PTC Mall LT GF-A2.27-28, Palembang', city:'Palembang', prov:'Sumatera Selatan', pic:'Dewi Lestari', status:'active'},
+  {code:'SD', name:'PT Sumber Daya Usaha', lic:'KEP-142/PVA/2021', addr:'Jl. Jend. Sudirman No. 147 Internasional Plaza Blok B-3, Palembang', city:'Palembang', prov:'Sumatera Selatan', pic:'Hendra Gunawan', status:'active'},
+  {code:'SA', name:'PT Sentosa Valasindo Abadi', lic:'KEP-176/PVA/2022', addr:'Jl. Petanang No. 1231, RT 17 RW 15, Palembang', city:'Palembang', prov:'Sumatera Selatan', pic:'Rina Marlina', status:'expired'},
+  {code:'SM', name:'PT Sentral Megah Sentosa', lic:'KEP-069/PVA/2016', addr:'Jl. R. Sukamto PTC Mall LT GF-A1, Palembang', city:'Palembang', prov:'Sumatera Selatan', pic:'Yulia Anggraini', status:'active'},
+];
+const statusMap = {active:['active-lic','Aktif'], pending:['pending','Menunggu'], suspended:['suspended','Ditangguhkan'], expired:['rejected','Kedaluwarsa']};
+document.getElementById('mcTableBody').innerHTML = mcs.map(m=>`
+  <tr>
+    <td><div class="co-cell"><div class="co-logo">${m.code}</div><div><div class="cell-main">${m.name}</div><div class="cell-sub">Terdaftar sejak ${2016+Math.floor(Math.random()*8)}</div></div></div></td>
+    <td class="mono">${m.lic}</td>
+    <td>${m.city}<div class="cell-sub">${m.prov}</div></td>
+    <td>${m.pic}</td>
+    <td><span class="badge ${statusMap[m.status][0]}"><span class="dot"></span>${statusMap[m.status][1]}</span></td>
+    <td><div class="row-actions">
+      <button class="mini-btn openDrawerBtn"><span class="material-symbols-rounded">visibility</span></button>
+      <button class="mini-btn"><span class="material-symbols-rounded">edit</span></button>
+      <button class="mini-btn"><span class="material-symbols-rounded">download</span></button>
+    </div></td>
+  </tr>`).join('');
+document.querySelectorAll('.openDrawerBtn').forEach(b=> b.addEventListener('click', openDrawer));
+
+/* ============ MOCK DATA: HISTORY TABLE + TIMELINE ============ */
+const historyData = [
+  {id:'FND-2607', mc:'PT Try Dharma Perdana', cat:'Kepatuhan LTKM', date:'25 Jul 2026', files:3, status:'pending'},
+  {id:'FND-2606', mc:'PT Sinar Valuta Asing Palembang', cat:'Kelengkapan KYC', date:'23 Jul 2026', files:2, status:'approved'},
+  {id:'FND-2605', mc:'PT Sentosa Valasindo Abadi', cat:'Penatausahaan Kas', date:'22 Jul 2026', files:1, status:'rejected'},
+  {id:'FND-2604', mc:'PT Sumber Daya Usaha', cat:'Modal Disetor', date:'20 Jul 2026', files:4, status:'approved'},
+  {id:'FND-2603', mc:'PT Makmur Alam Jaya', cat:'Kepatuhan LTKM', date:'18 Jul 2026', files:2, status:'approved'},
+  {id:'FND-2602', mc:'PT Berkat Sukses Bersama', cat:'Kelengkapan KYC', date:'15 Jul 2026', files:3, status:'pending'},
+  {id:'FND-2601', mc:'PT Sentral Megah Sentosa', cat:'Penatausahaan Kas', date:'12 Jul 2026', files:1, status:'approved'},
+];
+document.getElementById('historyTableBody').innerHTML = historyData.map(h=>`
+  <tr>
+    <td class="mono cell-main">${h.id}</td>
+    <td>${h.mc}</td>
+    <td>${h.cat}</td>
+    <td class="mono">${h.date}</td>
+    <td>${h.files} berkas</td>
+    <td><span class="badge ${h.status}"><span class="dot"></span>${h.status==='approved'?'Disetujui':h.status==='pending'?'Pending':'Ditolak'}</span></td>
+    <td><div class="row-actions"><button class="mini-btn"><span class="material-symbols-rounded">visibility</span></button><button class="mini-btn"><span class="material-symbols-rounded">download</span></button></div></td>
+  </tr>`).join('');
+
+document.getElementById('timelineWrap').innerHTML = historyData.map(h=>`
+  <div class="tl-item">
+    <div class="tl-dot ${h.status}"><span class="material-symbols-rounded" style="color:var(--${h.status==='approved'?'teal':h.status==='rejected'?'red':'blue'}-600)">${h.status==='approved'?'check':h.status==='rejected'?'close':'schedule'}</span></div>
+    <div class="tl-card">
+      <div class="tl-top"><span class="n">${h.mc}</span><span class="tl-date">${h.date}</span></div>
+      <div class="tl-desc">${h.cat} · ${h.id}</div>
+      <div class="tl-files"><span class="tl-chip"><span class="material-symbols-rounded">attach_file</span>${h.files} berkas</span><span class="badge ${h.status}"><span class="dot"></span>${h.status==='approved'?'Disetujui':h.status==='pending'?'Pending':'Ditolak'}</span></div>
+    </div>
+  </div>`).join('');
+
+/* ============ MOCK DATA: MONTHLY SUPERVISION SCHEDULE (REPORTS) ============ */
+const scheduleData = [
+  {mc:'PT Try Dharma Perdana', code:'TD', type:'Pemeriksaan Triwulanan', month:'Januari 2026', date:'21 Jan 2026', officer:'Edwin Apriansyah', status:'done'},
+  {mc:'PT Berkat Sukses Bersama', code:'BS', type:'Pemeriksaan Triwulanan', month:'Februari 2026', date:'18 Feb 2026', officer:'Karina Nisa Aprilia', status:'done'},
+  {mc:'PT Try Dharma Perdana', code:'TD', type:'Verifikasi Tindak Lanjut', month:'April 2026', date:'15 Apr 2026', officer:'Theodora Stefany', status:'done'},
+  {mc:'PT Berkat Sukses Bersama', code:'BS', type:'Pemeriksaan Triwulanan', month:'Mei 2026', date:'20 Mei 2026', officer:'Eva Ariesty', status:'done'},
+  {mc:'PT Try Dharma Perdana', code:'TD', type:'Pemeriksaan Triwulanan', month:'Juli 2026', date:'11 Jul 2026', officer:'Karina Nisa Aprilia', status:'done'},
+  {mc:'PT Berkat Sukses Bersama', code:'BS', type:'Pemeriksaan Triwulanan', month:'Agustus 2026', date:'19 Agu 2026', officer:'Eva Ariesty', status:'scheduled'},
+  {mc:'PT Try Dharma Perdana', code:'TD', type:'Pemeriksaan Triwulanan', month:'Oktober 2026', date:'14 Okt 2026', officer:'Edwin Apriansyah', status:'scheduled'},
+  {mc:'PT Berkat Sukses Bersama', code:'BS', type:'Verifikasi Tindak Lanjut', month:'November 2026', date:'17 Nov 2026', officer:'Theodora Stefany', status:'scheduled'},
+];
+document.getElementById('scheduleTableBody').innerHTML = scheduleData.map(s=>`
+  <tr>
+    <td><div class="co-cell"><div class="co-logo">${s.code}</div><div class="cell-main">${s.mc}</div></div></td>
+    <td>${s.type}</td>
+    <td>${s.month}</td>
+    <td class="mono">${s.status==='done'? s.date : '<span style="color:var(--text-400)">Rencana: '+s.date+'</span>'}</td>
+    <td>${s.officer}</td>
+    <td>${s.status==='done'
+        ? '<span class="badge approved"><span class="dot"></span>Selesai</span>'
+        : '<span class="badge pending"><span class="dot"></span>Terjadwal</span>'}</td>
+    <td><div class="row-actions">
+      <button class="mini-btn"><span class="material-symbols-rounded">visibility</span></button>
+      ${s.status==='done'
+        ? '<button class="mini-btn"><span class="material-symbols-rounded">download</span></button>'
+        : '<button class="mini-btn"><span class="material-symbols-rounded">edit_calendar</span></button>'}
+    </div></td>
+  </tr>`).join('');
+
+function renderScheduleTimeline(elId, companyName){
+  const items = scheduleData.filter(s=> s.mc===companyName);
+  document.getElementById(elId).innerHTML = items.map(s=>`
+    <div class="tl-item">
+      <div class="tl-dot ${s.status==='done'?'approved':''}"><span class="material-symbols-rounded" style="font-size:11px; color:var(--${s.status==='done'?'teal':'blue'}-600)">${s.status==='done'?'check':'schedule'}</span></div>
+      <div class="tl-card">
+        <div class="tl-top"><span class="n">${s.type}</span><span class="tl-date">${s.date}</span></div>
+        <div class="tl-desc">${s.month} · Petugas: ${s.officer}</div>
+        <div class="tl-files">${s.status==='done'
+            ? '<span class="badge approved"><span class="dot"></span>Selesai diawasi</span>'
+            : '<span class="badge pending"><span class="dot"></span>Sedang dijadwalkan</span>'}</div>
+      </div>
+    </div>`).join('');
+}
+renderScheduleTimeline('tlTryDharma', 'PT Try Dharma Perdana');
+renderScheduleTimeline('tlBerkatSukses', 'PT Berkat Sukses Bersama');
+
+/* ============ CHARTS ============ */
+let chartInstances = [];
+function cssv(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function destroyCharts(){ chartInstances.forEach(c=>c.destroy()); chartInstances=[]; }
+
+function renderAllCharts(){
+  destroyCharts();
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = cssv('--text-500');
+
+  const grid = {color: cssv('--border'), drawBorder:false};
+  const noGrid = {display:false, drawBorder:false};
+
+  // Monthly submissions (bar+line combo)
+  const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul'];
+  chartInstances.push(new Chart(document.getElementById('chartMonthly'), {
+    data:{ labels:months,
+      datasets:[
+        {type:'bar', label:'Diajukan', data:[98,112,124,131,140,152,168], backgroundColor:cssv('--blue-100'), borderRadius:6, barThickness:22, order:2},
+        {type:'line', label:'Disetujui', data:[84,101,110,120,128,138,150], borderColor:cssv('--teal-600'), backgroundColor:cssv('--teal-600'), tension:.4, pointRadius:3, pointBackgroundColor:cssv('--teal-600'), borderWidth:2.5, order:1}
+      ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:noGrid}, y:{grid:grid, ticks:{stepSize:50}} } }
+  }));
+
+  // Status donut
+  chartInstances.push(new Chart(document.getElementById('chartStatus'), {
+    type:'doughnut',
+    data:{ labels:['Disetujui','Pending','Ditolak'], datasets:[{ data:[912,47,73], backgroundColor:[cssv('--teal-600'),cssv('--amber-600'),cssv('--red-600')], borderWidth:0, spacing:2 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'72%', plugins:{legend:{display:false}} }
+  }));
+
+  // FX buy vs sell (dashboard)
+  chartInstances.push(new Chart(document.getElementById('chartFx'), {
+    type:'bar',
+    data:{ labels:months, datasets:[
+      {label:'Beli', data:[42,48,51,55,58,62,67], backgroundColor:cssv('--blue-600'), borderRadius:5, barThickness:14},
+      {label:'Jual', data:[38,41,45,47,52,55,60], backgroundColor:cssv('--teal-600'), borderRadius:5, barThickness:14}
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:noGrid, stacked:false}, y:{grid:grid} } }
+  }));
+
+  // Buy vs sell daily area (consumer page)
+  const days = Array.from({length:14},(_,i)=> (i+12)+'/07');
+  chartInstances.push(new Chart(document.getElementById('chartBuySell'), {
+    type:'line',
+    data:{ labels:days, datasets:[
+      {label:'Beli', data:[210,225,198,240,260,255,270,290,285,300,310,295,320,335], borderColor:cssv('--blue-600'), backgroundColor:hexAlpha('--blue-600',.12), fill:true, tension:.4, pointRadius:0, borderWidth:2.2},
+      {label:'Jual', data:[180,195,175,205,220,230,240,255,248,260,270,258,275,290], borderColor:cssv('--teal-600'), backgroundColor:hexAlpha('--teal-600',.10), fill:true, tension:.4, pointRadius:0, borderWidth:2.2}
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:noGrid, ticks:{maxTicksLimit:7}}, y:{grid:grid} } }
+  }));
+
+  // Currency donut
+  chartInstances.push(new Chart(document.getElementById('chartCurrency'), {
+    type:'doughnut',
+    data:{ labels:['USD','SGD','EUR','MYR','Lainnya'], datasets:[{ data:[38,24,16,12,10], backgroundColor:['#1D5FD6','#0E9B7B','#C9A24B','#C4820E','#8B9AB8'], borderWidth:0, spacing:2 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'70%', plugins:{legend:{display:false}} }
+  }));
+
+  // Consumer monthly trend (dual axis)
+  chartInstances.push(new Chart(document.getElementById('chartConsumerTrend'), {
+    data:{ labels:months, datasets:[
+      {type:'bar', label:'Nilai Transaksi (Rp jt)', data:[210,238,255,262,278,295,310], backgroundColor:cssv('--blue-100'), borderRadius:6, barThickness:24, yAxisID:'y'},
+      {type:'line', label:'Konsumen Unik', data:[820,865,910,940,980,1020,1080], borderColor:cssv('--gold-500'), backgroundColor:cssv('--gold-500'), tension:.4, pointRadius:3, borderWidth:2.5, yAxisID:'y1'}
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top', align:'end', labels:{boxWidth:9, boxHeight:9, usePointStyle:true, pointStyle:'circle'}}},
+      scales:{ x:{grid:noGrid}, y:{grid:grid, position:'left'}, y1:{grid:noGrid, position:'right', ticks:{display:true}} } }
+  }));
+}
+function hexAlpha(varName, alpha){
+  const v = cssv(varName);
+  // works whether v is hex or rgb already used via canvas fine with rgba fallback
+  const tmp = document.createElement('div'); tmp.style.color = v; document.body.appendChild(tmp);
+  const rgb = getComputedStyle(tmp).color.match(/\d+/g); document.body.removeChild(tmp);
+  return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
+}
+function safeRenderAllCharts(retries){
+  if (typeof Chart !== 'undefined'){ renderAllCharts(); return; }
+  if (retries <= 0){ console.error('Chart.js failed to load from both CDNs.'); return; }
+  setTimeout(()=> safeRenderAllCharts(retries-1), 200);
+}
+safeRenderAllCharts(25);
+window.addEventListener('resize', ()=>{ /* Chart.js handles via responsive:true */ });
+</script>
+</body>
+</html>
